@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>productos-digitales-editable</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root, [data-theme="light"] {
+      --bg:#f7f6f2; --surface:#f9f8f5; --surface-2:#ffffff; --border:#d4d1ca;
+      --text:#28251d; --muted:#6f6c64; --primary:#01696f; --primary-hover:#0c4e54;
+      --success:#437a22; --danger:#a13544; --shadow:0 12px 32px rgba(40,37,29,.10);
+      --radius:18px;
+    }
+    [data-theme="dark"] {
+      --bg:#171614; --surface:#1c1b19; --surface-2:#23211f; --border:#393836;
+      --text:#ece9e1; --muted:#a29f96; --primary:#4f98a3; --primary-hover:#6bb5c0;
+      --success:#7fc45c; --danger:#dd6974; --shadow:0 12px 32px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+    .wrap{max-width:1280px;margin:auto;padding:24px}
+    .topbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center;margin-bottom:20px}
+    .brand{display:flex;gap:14px;align-items:center}
+    .logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,var(--primary),#79c7bf);box-shadow:var(--shadow);position:relative}
+    .logo:before,.logo:after{content:"";position:absolute;background:#fff;border-radius:999px}
+    .logo:before{width:10px;height:28px;left:12px;top:10px}.logo:after{width:10px;height:18px;right:12px;bottom:10px}
+    h1{margin:0;font-size:clamp(1.8rem,3vw,3rem);line-height:1.05}
+    .sub{margin:6px 0 0;color:var(--muted);max-width:70ch}
+    .panel{background:var(--surface);border:1px solid rgba(127,127,127,.18);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .toolbar{display:flex;flex-wrap:wrap;gap:10px;padding:16px;border-bottom:1px solid rgba(127,127,127,.18)}
+    button,input[type="file"]::file-selector-button{font:inherit}
+    .btn{border:0;border-radius:999px;padding:12px 16px;font-weight:700;cursor:pointer;transition:.2s ease}
+    .btn.primary{background:var(--primary);color:#fff}
+    .btn.primary:hover{background:var(--primary-hover)}
+    .btn.ghost{background:transparent;color:var(--text);border:1px solid rgba(127,127,127,.25)}
+    .btn.ghost:hover{background:var(--surface-2)}
+    .toolbar .spacer{flex:1}
+    .hint{padding:12px 16px;color:var(--muted);font-size:.95rem}
+    .table-wrap{overflow:auto}
+    table{width:100%;border-collapse:collapse;min-width:1180px}
+    th,td{padding:12px;border-bottom:1px solid rgba(127,127,127,.15);vertical-align:top}
+    th{position:sticky;top:0;background:var(--surface-2);text-align:left;font-size:.92rem;z-index:1}
+    td input, td select, td textarea{
+      width:100%; background:var(--surface-2); color:var(--text); border:1px solid rgba(127,127,127,.22);
+      border-radius:12px; padding:10px 12px; outline:none;
+    }
+    td textarea{min-height:74px;resize:vertical}
+    td input:focus, td select:focus, td textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(1,105,111,.18)}
+    .actions{display:flex;gap:8px}
+    .chip{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:rgba(1,105,111,.10);color:var(--primary);font-weight:700}
+    .footer{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;margin-top:18px}
+    .card{padding:18px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .stat{padding:14px;border-radius:16px;background:var(--surface-2);border:1px solid rgba(127,127,127,.15)}
+    .stat b{display:block;font-size:1.4rem;margin-top:6px}
+    .mini{color:var(--muted);font-size:.9rem}
+    .upload{display:none}
+    @media (max-width:900px){.footer{grid-template-columns:1fr}.stats{grid-template-columns:1fr}.wrap{padding:14px}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Productos digitales editables</h1>
+          <p class="sub">Página web editable para revisar, agregar, cambiar y exportar tus productos: Token Win, Win Win, Token Way, Token One, Token Teem y Exclusives.</p>
+        </div>
+      </div>
+      <button class="btn ghost" data-theme-toggle aria-label="Cambiar tema">🌙/☀️</button>
+    </div>
+
+    <section class="panel">
+      <div class="toolbar">
+        <button class="btn primary" id="addRow">+ Agregar producto</button>
+        <button class="btn ghost" id="downloadCsv">Descargar CSV</button>
+        <button class="btn ghost" id="downloadJson">Descargar JSON</button>
+        <button class="btn ghost" id="loadDemo">Restaurar datos base</button>
+        <label class="btn ghost" for="uploadFile">Importar CSV/JSON</label>
+        <input class="upload" id="uploadFile" type="file" accept=".csv,.json" />
+        <div class="spacer"></div>
+        <span class="chip">Editable sin cuenta</span>
+      </div>
+      <div class="hint">Tip: cambia cualquier celda, elimina filas o agrega nuevas. Luego pulsa <strong>Descargar CSV</strong> para guardar una copia.</div>
+      <div class="table-wrap">
+        <table id="productsTable">
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Tipo</th>
+              <th>Rentabilidad mensual</th>
+              <th>Retorno máximo</th>
+              <th>Bono directo</th>
+              <th>Bono binario</th>
+              <th>Bono residual</th>
+              <th>Bono unilevel</th>
+              <th>Estado</th>
+              <th>Precio USDT</th>
+              <th>Descripción</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="footer">
+      <div class="panel card">
+        <div class="mini">Resumen rápido</div>
+        <div class="stats">
+          <div class="stat"><span class="mini">Total productos</span><b id="totalProducts">0</b></div>
+          <div class="stat"><span class="mini">Activos</span><b id="activeProducts">0</b></div>
+          <div class="stat"><span class="mini">Pendientes de precio</span><b id="pendingPrice">0</b></div>
+        </div>
+      </div>
+      <div class="panel card">
+        <div class="mini">Cómo usarla</div>
+        <p>1. Edita la tabla. 2. Agrega o elimina filas. 3. Descarga CSV o JSON. 4. Si quieres volver a empezar, toca “Restaurar datos base”.</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const defaultRows = [
+      {nombre:'Token Win', tipo:'Token', rentabilidad:'5-20%', retorno:'300%', directo:'3%', binario:'-', residual:'-', unilevel:'20 niveles', estado:'Activo', precio:'Pendiente', descripcion:'Token con rentabilidad variable y bonos unilevel'},
+      {nombre:'Win Win', tipo:'Plan de Inversion', rentabilidad:'-', retorno:'-', directo:'10%', binario:'10% volumen', residual:'-', unilevel:'14 niveles/dia', estado:'Activo', precio:'Pendiente', descripcion:'Plan de inversion con bono binario y directo alto'},
+      {nombre:'Token Way', tipo:'Token', rentabilidad:'5-20%', retorno:'300%', directo:'3%', binario:'-', residual:'-', unilevel:'20 niveles', estado:'Activo', precio:'Pendiente', descripcion:'Token con rentabilidad 5-20% mensual variable'},
+      {nombre:'Token One (XBLOCOs)', tipo:'Token/XBLOCO', rentabilidad:'50%', retorno:'236.77%', directo:'3-5%', binario:'-', residual:'-', unilevel:'-', estado:'Activo', precio:'1,000 unidades', descripcion:'XBLOCO con 50% reparto mensual, 1000 unidades total'},
+      {nombre:'Token Teem', tipo:'Token', rentabilidad:'25%', retorno:'250%', directo:'-', binario:'+50% volumen', residual:'0.20%', unilevel:'-', estado:'Activo', precio:'Pendiente', descripcion:'Token con 25% ganancias mensuales, bonus binario y residual'},
+      {nombre:'Exclusives', tipo:'Categoria', rentabilidad:'Variable', retorno:'Variable', directo:'Variable', binario:'Variable', residual:'Variable', unilevel:'-', estado:'Activo', precio:'Variable', descripcion:'Venta exclusiva estrategica para inversores'}
+    ];
+
+    const tbody = document.querySelector('#productsTable tbody');
+    const totalProducts = document.getElementById('totalProducts');
+    const activeProducts = document.getElementById('activeProducts');
+    const pendingPrice = document.getElementById('pendingPrice');
+
+    function themeInit(){
+      const root = document.documentElement;
+      let theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      root.setAttribute('data-theme', theme);
+      document.querySelector('[data-theme-toggle]').addEventListener('click', () => {
+        theme = theme === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', theme);
+      });
+    }
+
+    function input(value=''){ const i=document.createElement('input'); i.value=value; i.addEventListener('input', updateStats); return i; }
+    function textarea(value=''){ const t=document.createElement('textarea'); t.value=value; t.addEventListener('input', updateStats); return t; }
+    function selectEstado(value='Activo'){
+      const s=document.createElement('select');
+      ['Activo','Pendiente','Inactivo'].forEach(v=>{ const o=document.createElement('option'); o.value=v; o.textContent=v; if(v===value) o.selected=true; s.appendChild(o); });
+      s.addEventListener('change', updateStats); return s;
+    }
+
+    function rowData(tr){
+      const c = tr.querySelectorAll('td');
+      return {
+        nombre: c[0].querySelector('input').value,
+        tipo: c[1].querySelector('input').value,
+        rentabilidad: c[2].querySelector('input').value,
+        retorno: c[3].querySelector('input').value,
+        directo: c[4].querySelector('input').value,
+        binario: c[5].querySelector('input').value,
+        residual: c[6].querySelector('input').value,
+        unilevel: c[7].querySelector('input').value,
+        estado: c[8].querySelector('select').value,
+        precio: c[9].querySelector('input').value,
+        descripcion: c[10].querySelector('textarea').value
+      };
+    }
+
+    function allData(){ return [...tbody.querySelectorAll('tr')].map(rowData); }
+
+    function addRow(data={nombre:'',tipo:'',rentabilidad:'',retorno:'',directo:'',binario:'',residual:'',unilevel:'',estado:'Activo',precio:'',descripcion:''}){
+      const tr=document.createElement('tr');
+      [
+        input(data.nombre), input(data.tipo), input(data.rentabilidad), input(data.retorno),
+        input(data.directo), input(data.binario), input(data.residual), input(data.unilevel),
+        selectEstado(data.estado), input(data.precio), textarea(data.descripcion)
+      ].forEach(el=>{ const td=document.createElement('td'); td.appendChild(el); tr.appendChild(td); });
+      const actionTd=document.createElement('td');
+      const actionWrap=document.createElement('div'); actionWrap.className='actions';
+      const del=document.createElement('button'); del.className='btn ghost'; del.textContent='Eliminar';
+      del.addEventListener('click',()=>{ tr.remove(); updateStats(); });
+      const clone=document.createElement('button'); clone.className='btn ghost'; clone.textContent='Duplicar';
+      clone.addEventListener('click',()=>{ addRow(rowData(tr)); updateStats(); });
+      actionWrap.append(del, clone); actionTd.appendChild(actionWrap); tr.appendChild(actionTd);
+      tbody.appendChild(tr); updateStats();
+    }
+
+    function updateStats(){
+      const data = allData();
+      totalProducts.textContent = data.length;
+      activeProducts.textContent = data.filter(r => (r.estado||'').toLowerCase() === 'activo').length;
+      pendingPrice.textContent = data.filter(r => /pendiente/i.test(r.precio||'')).length;
+    }
+
+    function downloadFile(name, text, type){
+      const blob = new Blob([text], {type});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    function escapeCsv(v){
+      const s = String(v ?? '');
+      return /[",\n]/.test(s) ? '"' + s.replaceAll('"', '""') + '"' : s;
+    }
+
+    function toCsv(rows){
+      const headers = ['Nombre','Tipo','Rentabilidad Mensual','Retorno Maximo','Bono Directo','Bono Binario','Bono Residual','Bono Unilevel','Estado','Precio USDT','Descripcion'];
+      const lines = [headers.join(',')];
+      rows.forEach(r => lines.push([
+        r.nombre,r.tipo,r.rentabilidad,r.retorno,r.directo,r.binario,r.residual,r.unilevel,r.estado,r.precio,r.descripcion
+      ].map(escapeCsv).join(',')));
+      return lines.join('\n');
+    }
+
+    function restoreDefaults(){ tbody.innerHTML=''; defaultRows.forEach(addRow); }
+
+    function importCsv(text){
+      const lines = text.trim().split(/\r?\n/);
+      if(lines.length < 2) return;
+      const parsed = [];
+      for(let i=1;i<lines.length;i++){
+        const cols = lines[i].match(/("(?:[^"]|"")*"|[^,]+)/g) || [];
+        const clean = cols.map(c => c.replace(/^"|"$/g,'').replaceAll('""','"'));
+        parsed.push({
+          nombre: clean[0]||'', tipo: clean[1]||'', rentabilidad: clean[2]||'', retorno: clean[3]||'', directo: clean[4]||'',
+          binario: clean[5]||'', residual: clean[6]||'', unilevel: clean[7]||'', estado: clean[8]||'Activo', precio: clean[9]||'', descripcion: clean[10]||''
+        });
+      }
+      tbody.innerHTML=''; parsed.forEach(addRow);
+    }
+
+    document.getElementById('addRow').addEventListener('click', () => addRow());
+    document.getElementById('downloadCsv').addEventListener('click', () => downloadFile('productos-digitales-editable.csv', toCsv(allData()), 'text/csv;charset=utf-8'));
+    document.getElementById('downloadJson').addEventListener('click', () => downloadFile('productos-digitales-editable.json', JSON.stringify(allData(), null, 2), 'application/json'));
+    document.getElementById('loadDemo').addEventListener('click', restoreDefaults);
+    document.getElementById('uploadFile').addEventListener('change', async (e) => {
+      const file = e.target.files[0]; if(!file) return;
+      const text = await file.text();
+      if(file.name.toLowerCase().endsWith('.json')){
+        const arr = JSON.parse(text); tbody.innerHTML=''; arr.forEach(addRow);
+      } else { importCsv(text); }
+      e.target.value='';
+    });
+
+    themeInit();
+    restoreDefaults();
+  </script>
+</body>
+</html>
